@@ -1,0 +1,17 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Python (local server)
+__pycache__/
+*.pyc
+
+# Node (if using npx serve)
+node_modules/
+
+# Archives
+*.zip
