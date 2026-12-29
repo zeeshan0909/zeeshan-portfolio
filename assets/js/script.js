@@ -1,6 +1,7 @@
 (function () {
         var root = document.documentElement;
 
+        // ===== THEME TOGGLE: light/dark mode switch (moon/sun button). =====
         function toggleTheme() {
           var isDark =
             root.getAttribute("data-theme") === "dark" ||
@@ -13,6 +14,7 @@
 
         var menuBtn = document.getElementById("menuBtn");
         var mobileNav = document.getElementById("mobileNav");
+        // ===== MOBILE MENU: hamburger button opens/closes nav on small screens. =====
         menuBtn.addEventListener("click", function () {
           var open = mobileNav.classList.toggle("open");
           menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
@@ -26,6 +28,7 @@
 
         var topbar = document.getElementById("topbar");
         var scrollTicking = false;
+        // ===== HEADER SCROLL EFFECT: adds floating shadow bar after scrolling down. =====
         function updateHeader() {
           topbar.classList.toggle("scrolled", window.scrollY > 16);
           scrollTicking = false;
@@ -38,6 +41,7 @@
         }, { passive: true });
         updateHeader();
 
+        // ===== COPY BUTTONS: hover-copy for email and phone number. =====
         function setupCopy(btnId, labelId, value) {
           var copyBtn = document.getElementById(btnId);
           var copyLabel = document.getElementById(labelId);
@@ -109,6 +113,7 @@
             option.href = urls[option.getAttribute("data-service")];
           });
         }
+        // ===== EMAIL CHOOSER: opens Gmail/Outlook/Yahoo/Default/Copy popup. =====
         function openMailChooser(trigger, subject, body) {
           mailTrigger = trigger || null;
           setMailCompose(subject, body);
@@ -195,10 +200,10 @@
 
         // "Get in Touch" contact modal: the header Contact Me button
         // opens it (the email icons/address keep the chooser above).
-        // Send Message validates, then hands the filled subject and
-        // message to the email chooser, prefilled to
-        // zeecareer00@gmail.com — no backend, nothing is sent until the
-        // visitor picks Gmail / Outlook / Yahoo / their mail app.
+        // Send Message validates, opens the visitor's mail app with the
+        // filled subject and message prefilled to zeecareer00@gmail.com
+        // (mailto, no email chooser), then shows only the Thank You
+        // screen with a Done button — no backend.
         var contactBtn = document.getElementById("contactMeBtn");
         var contactOverlay = document.getElementById("contactOverlay");
         var contactCard = document.getElementById("contactCard");
@@ -211,10 +216,22 @@
           message: document.getElementById("contactMessage")
         };
         var contactTrigger = null;
+        var contactTitle = document.getElementById("contactTitle");
+        var contactSub = document.getElementById("contactSub");
+        var contactThanks = document.getElementById("contactThanks");
+        var contactThanksName = document.getElementById("contactThanksName");
         var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+        function showContactForm() {
+          contactThanks.hidden = true;
+          contactTitle.hidden = false;
+          contactSub.hidden = false;
+          contactForm.hidden = false;
+        }
+        // ===== CONTACT MODAL: opens "Get in Touch" form popup. =====
         function openContact(trigger) {
           contactTrigger = trigger || null;
+          showContactForm();
           contactOverlay.hidden = false;
           window.requestAnimationFrame(function () {
             contactOverlay.classList.add("open");
@@ -246,7 +263,10 @@
           if (e.key === "Escape") {
             closeContact();
           } else if (e.key === "Tab") {
-            var focusables = contactOverlay.querySelectorAll("button, input, textarea");
+            var focusables = Array.prototype.filter.call(
+              contactOverlay.querySelectorAll("button, input, textarea"),
+              function (el) { return el.offsetParent !== null; }
+            );
             var first = focusables[0];
             var last = focusables[focusables.length - 1];
             if (e.shiftKey && document.activeElement === first) {
@@ -279,6 +299,7 @@
             contactError.hidden = true;
           });
         });
+        // ===== CONTACT FORM SUBMIT: validates fields, opens mail app (mailto prefilled), then shows Thank You screen only. =====
         contactForm.addEventListener("submit", function (e) {
           e.preventDefault();
           var values = {};
@@ -305,8 +326,19 @@
           contactError.hidden = true;
           var body = "Hi Zeeshan,\n\n" + values.message +
             "\n\n\u2014 " + values.name + " (" + values.email + ")";
-          closeContact(false);
-          openMailChooser(contactTrigger, values.subject, body);
+          contactThanksName.textContent = values.name;
+          contactTitle.hidden = true;
+          contactSub.hidden = true;
+          contactForm.hidden = true;
+          contactThanks.hidden = false;
+          document.getElementById("contactDone").focus();
+          // Open the visitor's mail app directly, prefilled — no chooser.
+          window.location.href = "mailto:zeecareer00@gmail.com?subject=" +
+            encodeURIComponent(values.subject) + "&body=" + encodeURIComponent(body);
+        });
+        // ===== THANK YOU BUTTON: Done closes the modal. =====
+        document.getElementById("contactDone").addEventListener("click", function () {
+          closeContact();
         });
 
         // One shared Stack tooltip, appended to <body> and positioned with
@@ -324,6 +356,7 @@
         document.body.appendChild(stackTip);
         var tipItem = null;
 
+        // ===== STACK TOOLTIPS: skill name label shown on hover/tap of icons. =====
         function positionTip() {
           if (!tipItem) return;
           var icon = tipItem.getBoundingClientRect();
@@ -434,6 +467,7 @@
           });
         }
 
+        // ===== PAGE NAVIGATION: Home / Projects / Blogs views switching (hash routing). =====
         // Page routing: Projects and Blogs are their own pages/views,
         // not sections on the home page. Clicking Projects or Blogs
         // (header, mobile menu, footer Quick Links) opens that page at
